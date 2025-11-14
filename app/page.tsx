@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import DeleteBtn from "./components/DeleteBtn";
 import EditBtn from "./components/EditBtn";
 import { handleAdd, handleDelete, handleEdit } from "./actions/crudTodo";
@@ -107,6 +107,15 @@ interface ListItemPropsTypes {
 const ListItem = ({ setTodoList, id, data } : ListItemPropsTypes) => {
   const [isEditing, setEditing] = useState<boolean>(false);
   const [newName, setNewName] = useState<string>('');
+  
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isEditing]);
+
   const handleConfirm = (id: string) => {
     if (newName == '') return;
     handleEdit({ setTodoList, id, newName });
@@ -123,10 +132,10 @@ const ListItem = ({ setTodoList, id, data } : ListItemPropsTypes) => {
       <div className="flex-2/3 flex gap-x-4 items-center">
         <CheckBox setTodoList={setTodoList} id={id} />
         {!isEditing && <p className="text-lg">{data.name}</p>}
-        {isEditing && <input value={newName} onChange={(e) => setNewName(e.target.value)} className="focus:outline-zinc-300 py-1 w-full text-lg" />}
+        {isEditing && <input ref={inputRef} value={newName} onChange={(e) => setNewName(e.target.value)} className="focus:outline-zinc-300 pl-1 py-1 w-full text-lg" />}
       </div>
 
-      <div className="flex-1/3 flex gap-x-2 ">
+      <div className="flex-1/3 flex justify-end gap-x-2 ">
         {!isEditing && <DeleteBtn handleClick={() => handleDelete({ setTodoList, id })} />}
         {!isEditing && <EditBtn handleClick={() => setEditing(true)} />}
         {isEditing && <CancelBtn handleClick={() => handleCancel()} />}
